@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="kaya" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7c27d"/>
+      <stop offset="50%" stop-color="#d7a756"/>
+      <stop offset="100%" stop-color="#bf8a3a"/>
+    </linearGradient>
+    <radialGradient id="bstone" cx="34%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#55524e"/>
+      <stop offset="45%" stop-color="#1e1c1a"/>
+      <stop offset="100%" stop-color="#090807"/>
+    </radialGradient>
+    <radialGradient id="wstone" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#ece8df"/>
+      <stop offset="100%" stop-color="#c9c0b1"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="11" fill="url(#kaya)" stroke="#8c5d23" stroke-width="2.5"/>
+  <g stroke="#3c260d" stroke-width="1.6" opacity="0.82">
+    <line x1="16" y1="12" x2="16" y2="52"/>
+    <line x1="32" y1="12" x2="32" y2="52"/>
+    <line x1="48" y1="12" x2="48" y2="52"/>
+    <line x1="12" y1="16" x2="52" y2="16"/>
+    <line x1="12" y1="32" x2="52" y2="32"/>
+    <line x1="12" y1="48" x2="52" y2="48"/>
+  </g>
+  <circle cx="32" cy="32" r="2.6" fill="#2c1b08"/>
+  <circle cx="24" cy="24" r="10.2" fill="rgba(0,0,0,0.28)" transform="translate(1.2,1.8)"/>
+  <circle cx="24" cy="24" r="10.2" fill="url(#bstone)"/>
+  <circle cx="42" cy="40" r="10.2" fill="rgba(0,0,0,0.25)" transform="translate(1.2,1.8)"/>
+  <circle cx="42" cy="40" r="10.2" fill="url(#wstone)" stroke="#bdb2a0" stroke-width="0.6"/>
+</svg>

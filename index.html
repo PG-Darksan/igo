@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幽玄囲碁 — CPU囲碁対局（9路・13路・19路盤対応）</title>
+  <meta name="description" content="ブラウザですぐ遊べる本格CPU対戦囲碁Webサイト。9路盤・13路盤・19路盤、4段階のAI思考（入門〜上級）、置き石・コミ設定、ヒント・形勢判断・整地計算・SGF棋譜保存に対応。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="幽玄囲碁 — CPU囲碁対局（9路・13路・19路盤対応）">
+  <meta property="og:description" content="ブラウザですぐ対局できる本格囲碁サイト。本榧盤面・4段階CPU AI・整地計算・ヒント・棋譜再生・SGF保存対応。">
+  <meta property="og:url" content="https://pg-darksan.github.io/igo/">
+  <link rel="canonical" href="https://pg-darksan.github.io/igo/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- ==================================================================
+       Header
+       ================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="./favicon.svg" width="32" height="32" alt="">
+        </div>
+        <div class="brand-titles">
+          <h1 class="brand-title">幽玄囲碁</h1>
+          <span class="brand-sub">CPU囲碁対局・9路／13路／19路</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a
+          href="#visitor-counter-panel"
+          class="header-visitor-pill"
+          id="header-visitor-badge"
+          title="碁会所の累計来客数を見る"
+        >
+          <span>来客</span>
+          <strong id="header-visitor-count">…</strong>
+        </a>
+
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="header-pr-link"
+          id="header-ad-link"
+          title="広告：HisatorNotebook — マインドマップ＆AI統合ノート"
+        >
+          <img
+            src="./assets/images/hisator-logo.webp"
+            width="22"
+            height="22"
+            alt=""
+            class="header-pr-logo"
+            decoding="async"
+          >
+          <span class="header-pr-name">HisatorNotebook</span>
+          <span class="pr-tag">PR</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-sound"
+          aria-pressed="true"
+          title="碁石の打音を切り替え"
+        >
+          石音 ON
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-rules"
+          title="囲碁ルールと操作ガイドを開く"
+        >
+          ルール
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================================================================
+       Main Play Arena
+       ================================================================== -->
+  <main class="page-main">
+    <div class="container">
+      <div class="arena-layout">
+        <!-- Left Column: Go Board Stage -->
+        <section class="board-column" aria-label="囲碁対局盤">
+          <div class="board-topbar">
+            <div class="turn-badge" id="turn-badge" aria-live="polite">
+              <span class="stone-dot is-sm is-black" id="turn-stone-dot" aria-hidden="true"></span>
+              <span id="turn-text">黒番（あなた）</span>
+              <span class="thinking-dots" id="thinking-dots" hidden aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span class="turn-meta" id="move-count-label">第 0 手</span>
+            </div>
+
+            <div class="board-view-toggles" role="group" aria-label="盤面表示オプション">
+              <button type="button" class="toggle-chip" id="toggle-coords" aria-pressed="true">座標</button>
+              <button type="button" class="toggle-chip" id="toggle-numbers" aria-pressed="false">手数</button>
+              <button type="button" class="toggle-chip" id="toggle-territory" aria-pressed="false">形勢</button>
+            </div>
+          </div>
+
+          <!-- Scoring Phase Banner (visible only during dead-stone confirmation) -->
+          <div class="scoring-banner" id="scoring-banner" hidden>
+            <div class="scoring-banner-head">
+              <span class="scoring-banner-title">終局確認（整地フェーズ）</span>
+              <span class="scoring-live-preview" id="scoring-live-preview">計算中…</span>
+            </div>
+            <p class="scoring-banner-desc">
+              双方パスにより終局確認に入りました。盤上で死んでいる石があればクリックして切り替え、「終局を確定する」を押してください。
+            </p>
+            <div class="scoring-banner-actions">
+              <button type="button" class="btn btn-wood btn-sm" id="btn-confirm-score">終局を確定する</button>
+              <button type="button" class="btn btn-sm" id="btn-resume-play">対局を再開する</button>
+            </div>
+          </div>
+
+          <div class="board-stage" id="board-stage">
+            <div class="board-frame">
+              <canvas
+                id="go-board"
+                width="540"
+                height="540"
+                role="img"
+                aria-label="囲碁盤：交点をクリックして石を打ちます"
+              ></canvas>
+            </div>
+
+            <!-- Mobile / precision two-step confirm bar -->
+            <div class="confirm-move-bar" id="confirm-move-bar" hidden>
+              <span class="confirm-move-text" id="confirm-move-text">D4 に着手しますか？</span>
+              <div class="confirm-move-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-move">着手</button>
+                <button type="button" class="btn btn-sm" id="btn-cancel-move">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-banner" id="status-banner" role="status" aria-live="polite">
+            <span id="status-text">盤上の交点をクリックして黒石を打ってください。</span>
+          </div>
+
+          <!-- Playing Action Controls -->
+          <div class="board-actions" id="playing-actions">
+            <button type="button" class="btn" id="btn-pass" title="パスする (P)">パス</button>
+            <button type="button" class="btn" id="btn-undo" title="一手戻す (Z)">待った</button>
+            <button type="button" class="btn" id="btn-hint" title="AIの推奨手を表示 (H)">ヒント</button>
+            <button type="button" class="btn btn-danger" id="btn-resign">投了</button>
+          </div>
+
+          <!-- Post-game Review & SGF Controls -->
+          <div class="review-controls" id="review-controls" hidden>
+            <div class="review-nav-group" role="group" aria-label="棋譜送り">
+              <button type="button" class="btn btn-sm" id="btn-rev-start" title="初手へ">|&lt;</button>
+              <button type="button" class="btn btn-sm" id="btn-rev-prev" title="一手戻る (←)">&lt;</button>
+              <span class="review-counter" id="review-counter">0 / 0</span>
+              <button type="button" class="btn btn-sm" id="btn-rev-next" title="一手進む (→)">&gt;</button>
+              <button type="button" class="btn btn-sm" id="btn-rev-end" title="終局図へ">&gt;|</button>
+            </div>
+            <div class="review-nav-group">
+              <button type="button" class="btn btn-sm" id="btn-download-sgf">SGF保存</button>
+              <button type="button" class="btn btn-sm" id="btn-show-result">結果</button>
+              <button type="button" class="btn btn-wood btn-sm" id="btn-rematch">もう一局</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Score, Settings & Visitor Counter -->
+        <aside class="control-column" aria-label="対局情報と設定">
+          <!-- Score & Evaluation Panel -->
+          <section class="panel">
+            <h2 class="panel-heading">
+              <span>対局状況</span>
+              <span id="komi-badge" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-muted);">コミ 6.5目</span>
+            </h2>
+
+            <div class="players-grid">
+              <div class="player-card is-active" id="card-black">
+                <div class="player-card-head">
+                  <span class="stone-dot is-black" aria-hidden="true"></span>
+                  <span class="player-name" id="name-black">黒・あなた</span>
+                </div>
+                <span class="player-role" id="role-black">先手</span>
+                <div class="player-captures">
+                  <span>アゲハマ</span>
+                  <strong id="captures-black">0</strong>
+                </div>
+              </div>
+
+              <div class="player-card" id="card-white">
+                <div class="player-card-head">
+                  <span class="stone-dot is-white" aria-hidden="true"></span>
+                  <span class="player-name" id="name-white">白・CPU</span>
+                </div>
+                <span class="player-role" id="role-white">中級（Lv.3）</span>
+                <div class="player-captures">
+                  <span>アゲハマ</span>
+                  <strong id="captures-white">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="eval-box">
+              <div class="eval-header">
+                <span>AI形勢目安</span>
+                <strong id="eval-label">互角</strong>
+              </div>
+              <div class="eval-bar" aria-hidden="true">
+                <div class="eval-bar-black" id="eval-bar-black" style="width: 50%;"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Game Setup Panel -->
+          <section class="panel">
+            <h2 class="panel-heading">対局設定</h2>
+
+            <div class="setting-group">
+              <span class="setting-label">盤サイズ</span>
+              <div class="segmented" id="seg-size" role="group" aria-label="盤サイズ選択">
+                <button type="button" class="seg-btn is-selected" data-size="9">9路</button>
+                <button type="button" class="seg-btn" data-size="13">13路</button>
+                <button type="button" class="seg-btn" data-size="19">19路</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <span class="setting-label">CPUの強さ</span>
+              <div class="segmented" id="seg-level" role="group" aria-label="CPU難易度選択">
+                <button type="button" class="seg-btn" data-level="1">入門</button>
+                <button type="button" class="seg-btn" data-level="2">初級</button>
+                <button type="button" class="seg-btn is-selected" data-level="3">中級</button>
+                <button type="button" class="seg-btn" data-level="4">上級</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <span class="setting-label">手番・対戦形式</span>
+              <div class="segmented" id="seg-mode" role="group" aria-label="手番選択">
+                <button type="button" class="seg-btn is-selected" data-mode="cpu-black">黒(先手)</button>
+                <button type="button" class="seg-btn" data-mode="cpu-white">白(後手)</button>
+                <button type="button" class="seg-btn" data-mode="pvp">二人対戦</button>
+              </div>
+            </div>
+
+            <div class="settings-row-2">
+              <div>
+                <label class="setting-label" for="select-handicap">置き石</label>
+                <select class="select-input" id="select-handicap">
+                  <option value="0" selected>互先（なし）</option>
+                  <option value="2">2子局</option>
+                  <option value="3">3子局</option>
+                  <option value="4">4子局</option>
+                  <option value="5">5子局</option>
+                  <option value="6">6子局</option>
+                  <option value="9">9子局</option>
+                </select>
+              </div>
+              <div>
+                <label class="setting-label" for="select-theme">盤面の質感</label>
+                <select class="select-input" id="select-theme">
+                  <option value="kaya" selected>本榧（標準）</option>
+                  <option value="katsura">新桂（濃木目）</option>
+                  <option value="slate">玄石（ダーク）</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="chk-confirm-tap">
+              <span>誤タップ防止（2段階で確認着手）</span>
+            </label>
+
+            <button type="button" class="btn btn-primary btn-full" id="btn-new-game">
+              この設定で新しい対局を始める
+            </button>
+          </section>
+
+          <!-- Visitor Counter Plaque (来客数カウンター) -->
+          <section class="panel visitor-panel" id="visitor-counter-panel" aria-labelledby="visitor-heading">
+            <h2 class="panel-heading" id="visitor-heading">
+              <span>碁会所 来客数</span>
+              <span class="visitor-status-tag" id="visitor-status">集計中…</span>
+            </h2>
+
+            <div class="visitor-hero">
+              <span class="visitor-hero-label">累計来客数</span>
+              <span class="visitor-hero-num" id="visitor-total">---</span>
+            </div>
+
+            <div class="visitor-sub-grid">
+              <div class="visitor-sub-item">
+                <span class="visitor-sub-label">本日の来客（日本時間）</span>
+                <span class="visitor-sub-value" id="visitor-today">---</span>
+              </div>
+              <div class="visitor-sub-item">
+                <span class="visitor-sub-label">あなたの戦績 / 訪問</span>
+                <span class="visitor-sub-value" id="player-record">0勝0敗 · 1回</span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <!-- ==================================================================
+           Native PR Advertisement Banner: hisator-notebook.com
+           ================================================================== -->
+      <section class="ad-section" aria-label="スポンサー広告 HisatorNotebook">
+        <aside class="hisator-ad-banner" id="hisator-ad-banner">
+          <img
+            src="./assets/images/hisator-logo.webp"
+            width="62"
+            height="62"
+            alt="HisatorNotebook アプリアイコン"
+            class="hisator-ad-logo"
+            loading="lazy"
+            decoding="async"
+          >
+          <div>
+            <div class="hisator-ad-eyebrow">
+              <span class="ad-badge-pill">広告 · PR</span>
+              <span>hisator-notebook.com · Windows / Android 対応</span>
+            </div>
+            <h2 class="hisator-ad-title">
+              定石研究や棋譜メモ・学習管理を、HisatorNotebook でマインドマップ整理
+            </h2>
+            <p class="hisator-ad-desc">
+              <strong>HisatorNotebook</strong> は、階層マインドマップ・ノート・PDF書き込み・4画面分割・広告なしの動画学習・3大AI（ChatGPT / Gemini / Claude）連携をひとつに統合したオールインワン・ワークスペース。囲碁の布石・定石ツリーの整理から仕事・資格勉強まで直感操作で思考が加速します。
+            </p>
+            <ul class="hisator-ad-tags">
+              <li>階層マインドマップ</li>
+              <li>PDF手書き＆Office編集</li>
+              <li>4画面分割ワークスペース</li>
+              <li>広告なし動画学習</li>
+              <li>3大AI連携</li>
+            </ul>
+          </div>
+          <div class="hisator-ad-cta">
+            <a
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="hisator-btn-primary"
+              id="ad-banner-cta"
+            >
+              公式サイトを見る ↗
+            </a>
+            <a
+              href="https://hisator-notebook.com/features-windows.html"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="hisator-sub-link"
+            >
+              Windows版の機能を見る ↗
+            </a>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================================================================
+       Footer
+       ================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>幽玄囲碁 — CPU囲碁対局</strong>
+        <p class="footer-shortcuts">
+          ショートカット：<kbd>P</kbd> パス / <kbd>Z</kbd> 待った / <kbd>H</kbd> ヒント / <kbd>←</kbd><kbd>→</kbd> 終局後の棋譜送り
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+        <a href="https://pg-darksan.github.io/" target="_blank" rel="noopener noreferrer">Darksan アプリ一覧</a>
+        <a href="https://github.com/PG-Darksan/igo" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================================================================
+       Modal: Game Result
+       ================================================================== -->
+  <div class="modal-overlay" id="modal-result" role="dialog" aria-modal="true" aria-labelledby="result-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="result-modal-title">終局結果</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="閉じる">&times;</button>
+      </div>
+
+      <div class="result-headline">
+        <p class="result-winner-label" id="result-winner-label">黒の 4.5目勝ち</p>
+        <p class="result-sub-label" id="result-sub-label">日本ルール整地・コミ 6.5目</p>
+      </div>
+
+      <table class="score-table" id="result-score-table">
+        <thead>
+          <tr>
+            <th>項目（日本ルール）</th>
+            <th>黒</th>
+            <th>白</th>
+          </tr>
+        </thead>
+        <tbody id="result-score-tbody"></tbody>
+      </table>
+
+      <p class="chinese-ref-note" id="result-chinese-note"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="btn-modal-review">棋譜を振り返る</button>
+        <button type="button" class="btn btn-sm" id="btn-modal-sgf">SGF保存</button>
+        <button type="button" class="btn btn-wood btn-sm" id="btn-modal-rematch">もう一局打つ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================
+       Modal: Resign Confirm
+       ================================================================== -->
+  <div class="modal-overlay" id="modal-resign" role="dialog" aria-modal="true" aria-labelledby="resign-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="resign-modal-title">投了の確認</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="閉じる">&times;</button>
+      </div>
+      <p style="margin: 0 0 18px; color: var(--ink-secondary);">
+        現在の対局を投了（負けを認めて終局）しますか？ 終局後も棋譜の振り返りや SGF 保存が可能です。
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-modal>キャンセル</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-resign">投了する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================
+       Modal: Go Rules & Guide
+       ================================================================== -->
+  <div class="modal-overlay" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title" hidden>
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="rules-modal-title">囲碁の基本ルール・CPU難易度ガイド</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="閉じる">&times;</button>
+      </div>
+      <div class="rules-list">
+        <div>
+          <h3>1. 勝敗の決まり方（陣地取り）</h3>
+          <p>黒と白が交互に線の交点へ石を打ち、自分の石で囲んだ空き交点（地）と取った相手の石（アゲハマ）の合計が多い方が勝ちです。互先（置き石なし）では先手の黒が有利なため、白に <strong>コミ 6.5目</strong> が加算されます。</p>
+        </div>
+        <div>
+          <h3>2. 石を取る（アゲハマ）とアタリ</h3>
+          <p>石から上下左右に伸びる空点（呼吸点）をすべて相手にふさがれると、その石は盤上から取り除かれます。呼吸点が残り1つの状態を「アタリ」と呼び、盤上に赤い小円で警告表示されます。</p>
+        </div>
+        <div>
+          <h3>3. 禁止手（自殺手とコウ）</h3>
+          <p>打った瞬間に自分の石の呼吸点が0になる手（自殺手）は打てません（相手の石を同時に取れる場合は除く）。また、1子を取り合って同じ盤面に戻る「コウ」は、1手別の場所に打ってからでないと取り返せません。</p>
+        </div>
+        <div>
+          <h3>4. 終局と整地（死石の確認）</h3>
+          <p>お互いに打つ場所がなくなったら「パス」します。2連続パスで整地フェーズに入り、AIが死石を自動判定します。誤判定があれば盤上の石をクリックして生死を切り替え、「終局を確定する」で最終計算を行います。</p>
+        </div>
+        <div>
+          <h3>5. CPUの強さ（4段階）</h3>
+          <p><strong>入門</strong>：基本ルールを覚えた方向け ／ <strong>初級</strong>：アタリや形を読む戦術思考 ／ <strong>中級</strong>：モンテカルロ木探索 (MCTS) による本格思考 ／ <strong>上級</strong>：深い UCT+RAVE 探索による手応えのある対局。</p>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top: 18px;">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>対局に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
