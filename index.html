@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>幽玄囲碁 — CPU囲碁対局（9路・13路・19路盤対応）</title>
-  <meta name="description" content="ブラウザですぐ遊べる本格CPU対戦囲碁Webサイト。9路盤・13路盤・19路盤、4段階のAI思考（入門〜上級）、置き石・コミ設定、ヒント・形勢判断・整地計算・SGF棋譜保存に対応。">
+  <meta name="description" content="ブラウザで遊べるCPU対戦囲碁。9路盤・13路盤・19路盤、4段階のAI（入門〜上級）、置き石・コミ設定、ヒント・形勢判断・整地計算・SGF棋譜保存に対応">
   <meta property="og:type" content="website">
   <meta property="og:title" content="幽玄囲碁 — CPU囲碁対局（9路・13路・19路盤対応）">
-  <meta property="og:description" content="ブラウザですぐ対局できる本格囲碁サイト。本榧盤面・4段階CPU AI・整地計算・ヒント・棋譜再生・SGF保存対応。">
+  <meta property="og:description" content="ブラウザで対局できる囲碁サイト。本榧盤面・4段階CPU AI・整地計算・ヒント・棋譜再生・SGF保存対応">
   <meta property="og:url" content="https://pg-darksan.github.io/igo/">
   <link rel="canonical" href="https://pg-darksan.github.io/igo/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -97,7 +97,7 @@
               <span class="scoring-live-preview" id="scoring-live-preview">計算中…</span>
             </div>
             <p class="scoring-banner-desc">
-              双方パスにより終局確認に入りました。盤上で死んでいる石があればクリックして切り替え、「終局を確定する」を押してください。
+              双方パスで終局確認に入った。死んでいる石をクリックで切り替え、「終局を確定する」を押す
             </p>
             <div class="scoring-banner-actions">
               <button type="button" class="btn btn-wood btn-sm" id="btn-confirm-score">終局を確定する</button>
@@ -127,7 +127,7 @@
           </div>
 
           <div class="status-banner" id="status-banner" role="status" aria-live="polite">
-            <span id="status-text">盤上の交点をクリックして黒石を打ってください。</span>
+            <span id="status-text">盤上の交点をクリックして黒石を打つ</span>
           </div>
 
           <!-- Playing Action Controls -->
@@ -394,7 +394,7 @@
         <button type="button" class="modal-close" data-close-modal aria-label="閉じる">&times;</button>
       </div>
       <p style="margin: 0 0 18px; color: var(--ink-secondary);">
-        現在の対局を投了（負けを認めて終局）しますか？ 終局後も棋譜の振り返りや SGF 保存が可能です。
+        現在の対局を投了（負けを認めて終局）しますか？ 終局後も棋譜の振り返りと SGF 保存はできる。
       </p>
       <div class="modal-actions">
         <button type="button" class="btn btn-sm" data-close-modal>キャンセル</button>
@@ -415,23 +415,23 @@
       <div class="rules-list">
         <div>
           <h3>1. 勝敗の決まり方（陣地取り）</h3>
-          <p>黒と白が交互に線の交点へ石を打ち、自分の石で囲んだ空き交点（地）と取った相手の石（アゲハマ）の合計が多い方が勝ちです。互先（置き石なし）では先手の黒が有利なため、白に <strong>コミ 6.5目</strong> が加算されます。</p>
+          <p>黒と白が交互に線の交点へ石を打ち、自分の石で囲んだ空き交点（地）と取った相手の石（アゲハマ）の合計が多い方が勝ち。互先（置き石なし）では先手の黒が有利なため、白に <strong>コミ 6.5目</strong> を加算する。</p>
         </div>
         <div>
           <h3>2. 石を取る（アゲハマ）とアタリ</h3>
-          <p>石から上下左右に伸びる空点（呼吸点）をすべて相手にふさがれると、その石は盤上から取り除かれます。呼吸点が残り1つの状態を「アタリ」と呼び、盤上に赤い小円で警告表示されます。</p>
+          <p>石から上下左右に伸びる空点（呼吸点）をすべて相手にふさがれると、その石は盤上から取り除かれる。呼吸点が残り1つの状態が「アタリ」で、盤上に赤い小円で警告表示される。</p>
         </div>
         <div>
           <h3>3. 禁止手（自殺手とコウ）</h3>
-          <p>打った瞬間に自分の石の呼吸点が0になる手（自殺手）は打てません（相手の石を同時に取れる場合は除く）。また、1子を取り合って同じ盤面に戻る「コウ」は、1手別の場所に打ってからでないと取り返せません。</p>
+          <p>打った瞬間に自分の石の呼吸点が0になる手（自殺手）は打てない（相手の石を同時に取れる場合は除く）。1子を取り合って同じ盤面に戻る「コウ」は、1手別の場所に打ってからでないと取り返せない。</p>
         </div>
         <div>
           <h3>4. 終局と整地（死石の確認）</h3>
-          <p>お互いに打つ場所がなくなったら「パス」します。2連続パスで整地フェーズに入り、AIが死石を自動判定します。誤判定があれば盤上の石をクリックして生死を切り替え、「終局を確定する」で最終計算を行います。</p>
+          <p>お互いに打つ場所がなくなったら「パス」する。2連続パスで整地フェーズに入り、AIが死石を自動判定する。誤判定は盤上の石をクリックして生死を切り替え、「終局を確定する」で最終計算する。</p>
         </div>
         <div>
           <h3>5. CPUの強さ（4段階）</h3>
-          <p><strong>入門</strong>：基本ルールを覚えた方向け ／ <strong>初級</strong>：アタリや形を読む戦術思考 ／ <strong>中級</strong>：モンテカルロ木探索 (MCTS) による本格思考 ／ <strong>上級</strong>：深い UCT+RAVE 探索による手応えのある対局。</p>
+          <p><strong>入門</strong>：基本ルールを覚えた人向け ／ <strong>初級</strong>：アタリや形を読む戦術思考 ／ <strong>中級</strong>：モンテカルロ木探索 (MCTS) による本格思考 ／ <strong>上級</strong>：深い UCT+RAVE 探索による手応えのある対局</p>
         </div>
       </div>
       <div class="modal-actions" style="margin-top: 18px;">

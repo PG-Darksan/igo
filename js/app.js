@@ -638,7 +638,7 @@ function startNewGame(customOpts = null) {
   saveCurrentGame();
 
   if (isCpuTurn()) {
-    setStatus(`新しい対局（${game.size}路盤）を開始しました。CPUの着手を待っています…`);
+    setStatus(`新しい対局（${game.size}路盤）を開始。CPUの着手を待機中…`);
     triggerCpuMove();
   } else {
     setStatus(`新しい対局（${game.size}路盤・${activeMatch.handicap >= 2 ? `${activeMatch.handicap}子局` : '互先'}）を開始しました。${colorName(game.turn)}番からどうぞ。`);
@@ -757,7 +757,7 @@ async function triggerCpuMove() {
       if (pRes.enteredScoring) {
         enterScoringPhase();
       } else {
-        setStatus(`CPU（${colorName(cpuColor)}）がパスしました。あなたも終局に同意する場合は「パス」を押してください。`);
+        setStatus(`CPU（${colorName(cpuColor)}）がパス。終局に同意する場合は「パス」を押す`);
         renderAll();
       }
       return;
@@ -784,7 +784,7 @@ async function triggerCpuMove() {
     const humanInAtari = humanColor && atariGroups.some(grp => grp.color === humanColor);
 
     if (humanInAtari) {
-      setStatus(`CPU（${colorName(cpuColor)}）は ${label} に着手${capMsg}。あなたの石がアタリです！`, 'alert');
+      setStatus(`CPU（${colorName(cpuColor)}）は ${label} に着手${capMsg}。あなたの石がアタリ`, 'alert');
     } else {
       setStatus(`CPU（${colorName(cpuColor)}）は ${label} に着手しました${capMsg}。`);
     }
@@ -801,7 +801,7 @@ async function triggerCpuMove() {
 async function enterScoringPhase() {
   const gen = ++aiGeneration;
   isAiThinking = false;
-  setStatus('双方パスしました。死石を自動判定しています…');
+  setStatus('双方パス。死石を自動判定中…');
   renderAll();
 
   try {
@@ -813,7 +813,7 @@ async function enterScoringPhase() {
     updateEvalDisplay(est.blackWinRate, est.estimatedLead);
     game.setDeadStones(est.deadStones || []);
     saveCurrentGame();
-    setStatus('整地フェーズ：死んでいる石をクリックで調整し、「終局を確定する」を押してください。');
+    setStatus('整地フェーズ：死んでいる石をクリックで調整し、「終局を確定する」を押す');
     renderAll();
   } catch (_) {
     if (gen !== aiGeneration) return;
@@ -879,7 +879,7 @@ async function handleHint() {
   if (game.phase !== 'playing' || isAiThinking || isCpuTurn() || isHintLoading) return;
   const gen = aiGeneration;
   isHintLoading = true;
-  setStatus('AIが推奨手を解析しています…');
+  setStatus('AIが推奨手を解析中…');
   renderAll();
 
   try {
@@ -889,10 +889,10 @@ async function handleHint() {
     currentHint = hint;
 
     if (hint.pass) {
-      setStatus(`ヒント：パスが有力です（${hint.reason}）`, 'hint');
+      setStatus(`ヒント：パスが有力（${hint.reason}）`, 'hint');
     } else {
       const lbl = coordToLabel(hint.x, hint.y, game.size);
-      setStatus(`ヒント：${lbl} がおすすめです（${hint.reason}）`, 'hint');
+      setStatus(`ヒント：${lbl} が推奨（${hint.reason}）`, 'hint');
     }
     renderAll();
   } catch (_) {
@@ -1277,14 +1277,14 @@ function init() {
       reviewIndex = game.moves.length;
       setStatus(`前回の終局図を復元しました（${game.result ? game.result.summary : ''}）。`);
     } else if (game.phase === 'scoring') {
-      setStatus('前回の整地画面を復元しました。死石を確認して終局を確定できます。');
+      setStatus('前回の整地画面を復元。死石を確認して終局を確定できる');
     } else {
       setStatus(`前回の対局（${game.size}路盤・第${game.moves.length}手）を復元しました。`);
       if (isCpuTurn()) triggerCpuMove();
     }
     renderAll();
   } else {
-    setStatus('盤上の交点をクリックして黒石を打ってください（9路盤・CPU中級）。');
+    setStatus('盤上の交点をクリックして黒石を打つ（9路盤・CPU中級）');
   }
 
   setupVisitorCounter();
