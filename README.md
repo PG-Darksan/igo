@@ -2,7 +2,7 @@
 
 ブラウザだけですぐに CPU と本格対局できる囲碁 Web アプリです（ビルド不要・純粋 HTML / CSS / ES Modules）。
 
-**公開 URL (GitHub Pages):** https://pg-darksan.github.io/igo/
+**公開 URL (GitHub Pages):** https://igo.hisator-notebook.com/
 
 ## 主な機能
 
